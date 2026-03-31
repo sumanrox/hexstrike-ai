@@ -1,0 +1,3 @@
+[submodule "claude-bug-bounty"]
+	path = claude-bug-bounty
+	url = https://github.com/shuvonsec/claude-bug-bounty
