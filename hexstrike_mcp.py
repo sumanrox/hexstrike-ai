@@ -27,6 +27,7 @@ import time
 from datetime import datetime
 
 from mcp.server.fastmcp import FastMCP
+from integration.mcp_integration import integrate_all_mcp_tools
 
 class HexStrikeColors:
     """Enhanced color palette matching the server's ModernVisualEngine.COLORS"""
@@ -166,7 +167,8 @@ class HexStrikeClient:
                 logger.info(f"🔗 Attempting to connect to HexStrike AI API at {server_url} (attempt {i+1}/{MAX_RETRIES})")
                 # First try a direct connection test before using the health endpoint
                 try:
-                    test_response = self.session.get(f"{self.server_url}/health", timeout=5)
+                    # Use fast health check to avoid timeouts during heavy server load
+                    test_response = self.session.get(f"{self.server_url}/health?fast=true", timeout=10)
                     test_response.raise_for_status()
                     health_check = test_response.json()
                     connected = True
@@ -5760,6 +5762,9 @@ def setup_mcp_server(hexstrike_client: HexStrikeClient) -> FastMCP:
             logger.error(f"{HexStrikeColors.ERROR}❌ Error recovery test failed{HexStrikeColors.RESET}")
 
         return result
+
+    # Integrate HexStrike enhancements (Skills, Hooks, Commands, Validation, AD Pentest)
+    integrate_all_mcp_tools(mcp)
 
     return mcp
 

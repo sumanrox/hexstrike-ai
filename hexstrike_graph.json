@@ -1,0 +1,68 @@
+{
+  "nodes": {
+    "DOMAIN_CONTROLLER": {
+      "type": "computer",
+      "properties": {
+        "ip": "10.0.0.1"
+      }
+    },
+    "SVC_ADMIN": {
+      "type": "user",
+      "properties": {}
+    },
+    "USER": {
+      "type": "user",
+      "properties": {}
+    },
+    "DC": {
+      "type": "computer",
+      "properties": {}
+    },
+    "DC-01": {
+      "type": "computer",
+      "properties": {
+        "ip": "10.0.0.1"
+      }
+    },
+    "ESC1_Template": {
+      "type": "cert_template",
+      "properties": {
+        "ca": "CERT-SRV"
+      }
+    }
+  },
+  "edges": [
+    {
+      "source": "SVC_ADMIN",
+      "target": "DOMAIN_CONTROLLER",
+      "type": "admin_to",
+      "weight": 0.5,
+      "properties": {
+        "weight": 0.1
+      }
+    },
+    {
+      "source": "USER",
+      "target": "DC",
+      "type": "admin_to",
+      "weight": 0.5,
+      "properties": {}
+    },
+    {
+      "source": "SVC_ADMIN",
+      "target": "DOMAIN_CONTROLLER",
+      "type": "admin_to",
+      "weight": 0.5,
+      "properties": {
+        "weight": 0.1
+      }
+    },
+    {
+      "source": "USER",
+      "target": "DC",
+      "type": "admin_to",
+      "weight": 0.5,
+      "properties": {}
+    }
+  ]
+}

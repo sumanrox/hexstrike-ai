@@ -1,0 +1,21 @@
+{
+  "nodes": {
+    "USER": {
+      "type": "user",
+      "properties": {}
+    },
+    "DC": {
+      "type": "computer",
+      "properties": {}
+    }
+  },
+  "edges": [
+    {
+      "source": "USER",
+      "target": "DC",
+      "type": "admin_to",
+      "weight": 0.5,
+      "properties": {}
+    }
+  ]
+}

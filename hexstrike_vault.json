@@ -1,0 +1,16 @@
+[
+  {
+    "username": "svc_admin",
+    "type": "nthash",
+    "value": "gAAAAABpy4IR-efwueu4F2wrGPPION61fjavjnohs95g5gcGh-yXSL-Qkp87fZFoMEunvnSXHlPfi4BonsL7gUqMuezqNwSUm-NVwB_0U_VRUQBCaU52TlYem46RvVkq-6xJ0g6QLWIw",
+    "source": "SMB_RELAY",
+    "timestamp": "2026-03-31T13:43:05.011644"
+  },
+  {
+    "username": "svc_admin",
+    "type": "nthash",
+    "value": "gAAAAABpy4d2SDLuABt8EuE0VPKB9y8BCPhe4wWDFpqlGTFNNZ5CopxxRKr1HoQ9ConE1y-6mkhNubrd77ireiZeK0fRp_J9IG9sw8wyEKCxBmnZxFmTZc5NjOw7rVR7lfaNdlrT5gNI",
+    "source": "SMB_RELAY",
+    "timestamp": "2026-03-31T14:06:06.902699"
+  }
+]

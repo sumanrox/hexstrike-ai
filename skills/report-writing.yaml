@@ -1,0 +1,236 @@
+skill:
+  name: report-writing
+  display_name: "Report Writing Mastery"
+  description: "Platform-specific submission-ready report generation with CVSS and impact quantification"
+  category: reporting
+  version: "1.0.0"
+  
+  metadata:
+    author: "HexStrike Team"
+    requires_mcp_tools:
+      - create_vulnerability_report
+    tags:
+      - reporting
+      - bounty
+      - submission
+  
+  workflow:
+    description: "Transform validated finding into submission-ready report"
+    steps:
+      - name: "Analyze Platform Requirements"
+        description: "Determine report format (HackerOne, Bugcrowd, Intigriti, Immunefi)"
+        tools: []
+        output: "platform_template"
+      
+      - name: "Structure Title & Summary"
+        description: "Create impact-first title and executive summary"
+        tools: []
+        output: "title_and_summary"
+      
+      - name: "Document Steps to Reproduce"
+        description: "Write exact HTTP requests with copy-paste URLs"
+        tools: []
+        output: "reproduction_steps"
+      
+      - name: "Quantify Impact"
+        description: "Specify number of affected users, data types, business value"
+        tools: []
+        output: "impact_statement"
+      
+      - name: "Calculate CVSS 3.1"
+        description: "Derive CVSS vector string and score"
+        tools: []
+        output: "cvss_score_and_vector"
+      
+      - name: "Write Remediation"
+        description: "Provide 1-2 sentence concrete fix"
+        tools: []
+        output: "remediation_steps"
+      
+      - name: "Final Review"
+        description: "Checklist: no typos, proof is real, severity matches impact"
+        tools: []
+        output: "submission_ready_report"
+  
+  knowledge_base:
+    guides:
+      - title: "HackerOne Format"
+        content: |
+          Structure:
+          1. **Summary** - 1-2 sentences stating exact impact
+          2. **Vulnerability Details** - CVSS 3.1 vector string
+          3. **Steps to Reproduce** - Copy-paste HTTP requests
+          4. **Impact** - Quantified (N users, $X, PII type)
+          5. **Recommended Fix** - 1-2 specific sentences
+          
+          Total: < 600 words
+          
+          Example Title: "IDOR in /api/invoices/{id} allows attacker to read other users' invoices"
+      
+      - title: "Bugcrowd Format"
+        content: |
+          Structure:
+          1. VRT Category mapping (B3/A1/A2 etc)
+          2. Severity Justification (reference VRT)
+          3. Expected vs Actual Behavior
+          4. Steps to Reproduce
+          5. Impact
+          6. Recommended Fix
+          
+          Always cite Bugcrowd VRT for severity.
+      
+      - title: "Intigriti Format"
+        content: |
+          Structure:
+          1. Title with severity
+          2. Description with business impact
+          3. Technical details
+          4. Proof of Concept
+          5. Impact Assessment
+          
+          Focus on business impact over technical details.
+      
+      - title: "Immunefi (Web3) Format"
+        content: |
+          Structure:
+          1. Vulnerability Summary (Solidity code snippet)
+          2. Proof of Concept (Foundry test)
+          3. Economic Impact ($ value at risk)
+          4. Comparison Evidence (code showing fix elsewhere)
+          
+          Include: forge test demonstrating exploit
+      
+      - title: "CVSS 3.1 Quick Reference"
+        content: |
+          Common patterns:
+          
+          IDOR read: AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N = 6.5 (Medium)
+          IDOR write: AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N = 8.1 (High)
+          Auth bypass: AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H = 9.8 (Critical)
+          Stored XSS: AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N = 8.2 (High)
+          SSRF+metadata: AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N = 9.1 (Critical)
+      
+      - title: "Impact Quantification"
+        content: |
+          Good: "Affects 50,000 users, exposes PII (email, phone, SSN)"
+          Good: "Can drain up to $100,000 in automated transfers"
+          Good: "Allows unauthorized admin creation in 30 seconds"
+          
+          Bad: "Could potentially expose data"
+          Bad: "Might allow privilege escalation"
+          Bad: "May affect users"
+          
+          Always use numbers and specific data types.
+      
+      - title: "Writing Rules"
+        content: |
+          DO:
+          ✓ Start with impact (not with the bug)
+          ✓ Use exact endpoint names and parameters
+          ✓ Include copy-paste HTTP requests
+          ✓ Prove impact with real response data
+          ✓ Quantify impact
+          ✓ Keep under 600 words
+          
+          DON'T:
+          ✗ "could potentially allow"
+          ✗ "may be possible to"
+          ✗ "might enable"
+          ✗ Theoretical without proof
+          ✗ Generic advice on security
+          ✗ Overcomplicate the explanation
+    
+    decision_rules:
+      - rule_id: "title_formula"
+        condition: "writing_title"
+        action: "use_formula [Class] in [Endpoint] allows [actor] to [impact]"
+        priority: 100
+      
+      - rule_id: "impact_first"
+        condition: "writing_summary"
+        action: "lead_with_impact_not_vuln_description"
+        priority: 95
+      
+      - rule_id: "proof_not_theory"
+        condition: "describing_impact"
+        action: "show_actual_data_not_just_status_codes"
+        priority: 90
+    
+    tool_selection:
+      tech_stack:
+        - tech_name: "HackerOne"
+          report_format: "markdown_sections"
+          required_fields:
+            - "title_with_formula"
+            - "summary_paragraph"
+            - "vulnerability_details_with_cvss"
+            - "steps_to_reproduce"
+            - "impact_statement"
+            - "recommended_fix"
+          max_words: 600
+        
+        - tech_name: "Bugcrowd"
+          report_format: "vrt_categorized"
+          required_fields:
+            - "vrt_category"
+            - "expected_vs_actual"
+            - "steps_to_reproduce"
+            - "severity_justification"
+          severity_system: "bugcrowd_vrt"
+        
+        - tech_name: "Intigriti"
+          report_format: "business_impact"
+          required_fields:
+            - "business_impact"
+            - "technical_details"
+            - "proof_of_concept"
+            - "remediation"
+          focus: "business_impact_over_technical"
+        
+        - tech_name: "Immunefi"
+          report_format: "web3_audit"
+          required_fields:
+            - "solidity_code_snippet"
+            - "foundry_test_poc"
+            - "economic_impact_usd"
+            - "comparison_evidence"
+          poc_format: "forge_test"
+    
+    cvss_helpers:
+      - vuln_class: "IDOR read (authenticated, any user)"
+        vector: "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
+        score: "6.5"
+        severity: "Medium"
+      
+      - vuln_class: "IDOR write (full manipulation)"
+        vector: "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"
+        score: "8.1"
+        severity: "High"
+      
+      - vuln_class: "Unauthenticated admin access"
+        vector: "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        score: "9.8"
+        severity: "Critical"
+  
+  decision_points:
+    gates:
+      - gate_id: "report_title"
+        question: "Does title follow [Class] in [Endpoint] allows [actor] to [impact]?"
+        type: "binary"
+        consequence:
+          yes: "good_title_approved"
+          no: "revise_title"
+      
+      - gate_id: "impact_quantified"
+        question: "Is impact quantified (users/data/money)?"
+        type: "binary"
+        consequence:
+          yes: "good_impact"
+          no: "add_quantification"
+      
+      - gate_id: "proof_included"
+        question: "Does evidence show real data, not just status codes?"
+        type: "binary"
+        consequence:
+          yes: "strong_proof"
+          no: "add_response_evidence"

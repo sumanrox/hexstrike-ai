@@ -1,0 +1,11 @@
+{
+  "nodes": {
+    "DC01.test.local": {
+      "type": "computer",
+      "properties": {
+        "properties": "Active Directory Domain Controller"
+      }
+    }
+  },
+  "edges": []
+}

@@ -1,0 +1,64 @@
+{
+    "e038dec3-2d01-4ecc-b1ac-e74752699844": {
+        "artifact_id": "e038dec3-2d01-4ecc-b1ac-e74752699844",
+        "artifact_type": "binary",
+        "artifact_location": "/home/spectre/Hacking/Yes-We-Hack/ITER/secure-store-7.0.rpm",
+        "source_task_id": null,
+        "parent_artifact_id": null,
+        "investigation_id": "iter_research_2026_01",
+        "curiosity_score": 90,
+        "description": "RPM package potentially containing sensitive security components for secret storage.",
+        "metadata": {
+            "package_name": "secure-store-7.0.rpm"
+        },
+        "timestamp": 1773270349.578957
+    },
+    "924d14f8-9dd3-4392-a042-934747a68d6b": {
+        "artifact_id": "924d14f8-9dd3-4392-a042-934747a68d6b",
+        "artifact_type": "binary",
+        "artifact_location": "/home/spectre/Hacking/Yes-We-Hack/ITER/generic-accounts-7.0.rpm",
+        "source_task_id": null,
+        "parent_artifact_id": null,
+        "investigation_id": "iter_research_2026_01",
+        "curiosity_score": 85,
+        "description": "RPM package potentially containing default credentials or account configurations.",
+        "metadata": {
+            "package_name": "generic-accounts-7.0.rpm"
+        },
+        "timestamp": 1773270349.6059284
+    },
+    "7afeec9a-3b8b-48f9-852e-9e7b5978e87d": {
+        "artifact_id": "7afeec9a-3b8b-48f9-852e-9e7b5978e87d",
+        "artifact_type": "binary",
+        "artifact_location": "/home/spectre/Hacking/Yes-We-Hack/ITER/decoded_jar/org/csstudio/iter/passwordprovider/",
+        "source_task_id": null,
+        "parent_artifact_id": null,
+        "investigation_id": "iter_research_2026_01",
+        "curiosity_score": 95,
+        "description": "Decoded JAR for a password provider plugin. Highly likely to contain logic for secret retrieval or storage.",
+        "metadata": {
+            "component": "org.csstudio.iter.passwordprovider"
+        },
+        "timestamp": 1773270349.643745
+    },
+    "7effdc1e-2658-4d34-85d5-3aaae3df75b6": {
+        "artifact_id": "7effdc1e-2658-4d34-85d5-3aaae3df75b6",
+        "artifact_type": "credential",
+        "artifact_location": "secure_store.dat",
+        "source_task_id": null,
+        "parent_artifact_id": null,
+        "investigation_id": "iter_research_2026_01",
+        "curiosity_score": 100,
+        "description": "Decrypted passwords from ITER's secure storage. These are likely used for backend services like Postgres and ActiveMQ.",
+        "metadata": {
+            "passwords": {
+                "\"beast.rdb\"": "$alarm",
+                "\"jms2rdb.rdb\"": "$log",
+                "\"msghist.rdb\"": "$log",
+                "\"archive.rdb\"": "$archive",
+                "\"beast.jms\"": "$alarm"
+            }
+        },
+        "timestamp": 1773270520.4371262
+    }
+}

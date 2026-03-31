@@ -1,0 +1,84 @@
+skill:
+  name: triage-validation
+  display_name: "Triage & Validation Framework"
+  description: "7-Question Gate + 4-Gate Checklist to kill weak findings before reporting"
+  category: validation
+  version: "1.0.0"
+  
+  metadata:
+    author: "HexStrike Team"
+    tags:
+      - validation
+      - quality-control
+      - triage
+  
+  workflow:
+    description: "7-Question Gate → 4-Gate Checklist → pass/kill/downgrade"
+    steps:
+      - name: "7-Question Gate"
+        description: "Run through 7 critical binary questions"
+        tools: []
+        output: "7q_result"
+      
+      - name: "4-Gate Checklist"
+        description: "Run confirmed/impact/dedup/quality gates"
+        tools: []
+        output: "4g_result"
+      
+      - name: "Decision Output"
+        description: "Generate pass/kill/downgrade with reasons"
+        tools: []
+        output: "validation_decision"
+  
+  knowledge_base:
+    guides:
+      - title: "7-Question Gate (One Wrong = KILL)"
+        content: |
+          Q1: Can I demonstrate this RIGHT NOW?
+          Q2: Is impact accepted by program?
+          Q3: Is asset in scope?
+          Q4: Needs privileged access an attacker can't get?
+          Q5: Known/documented behavior?
+          Q6: Proof of impact beyond "technically possible"?
+          Q7: On never-submit list without valid chain?
+      
+      - title: "4-Gate Checklist"
+        content: |
+          Gate 0 (30 sec): Confirmed with real HTTP requests
+          Gate 1 (2 min): Impact assessment (affects real people/data)
+          Gate 2 (5 min): Deduplication check (not already reported)
+          Gate 3 (10 min): Report quality (title/evidence/impact/CVSS)
+    
+    never_submit:
+      - finding_type: "Self-XSS"
+        reason: "Only affects user who created it"
+        chain_conditionals:
+          - "Stored XSS affects OTHER users"
+      
+      - finding_type: "Open Redirect"
+        reason: "No direct impact"
+        chain_conditionals:
+          - "OAuth code theft"
+          - "Password reset poisoning"
+      
+      - finding_type: "SSRF DNS-only"
+        reason: "No data exfil proof"
+        chain_conditionals:
+          - "Internal service access"
+          - "Cloud metadata access"
+  
+  decision_points:
+    gates:
+      - gate_id: "q1"
+        question: "Can I demonstrate RIGHT NOW?"
+        type: "binary"
+        consequence:
+          yes: "proceed"
+          no: "kill"
+      
+      - gate_id: "q7_never_submit"
+        question: "On never-submit list?"
+        type: "binary"
+        consequence:
+          yes: "check_chain_conditionals"
+          no: "pass"

@@ -8874,6 +8874,16 @@ file_manager = FileOperationsManager()
 @app.route("/health", methods=["GET"])
 def health_check():
     """Health check endpoint with comprehensive tool detection"""
+    # Quick check optimization
+    fast = request.args.get("fast", "false").lower() == "true"
+    
+    if fast:
+        return jsonify({
+            "status": "healthy",
+            "message": "HexStrike AI Tools API Server is operational (fast-path)",
+            "version": "6.0.0",
+            "timestamp": datetime.now().isoformat()
+        })
 
     essential_tools = [
         "nmap", "gobuster", "dirb", "nikto", "sqlmap", "hydra", "john", "hashcat"

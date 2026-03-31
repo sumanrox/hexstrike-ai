@@ -1,0 +1,454 @@
+# HexStrike Skill System Schema v1.0
+# Skills are modular expertise containers that guide AI agent decision-making
+# Each skill contains workflows, decision rules, and knowledge bases
+
+version: "1.0"
+schema:
+  name: "HexStrike Skill Definition"
+  description: "Modular expertise system for AI agent orchestration"
+
+skill_template:
+  name: string                          # Skill identifier (lowercase, kebab-case)
+  display_name: string                  # Human-readable name
+  description: string                   # 1-2 line summary
+  category: enum                        # bug-bounty | reporting | validation | recon | hunting
+  version: string                       # Semantic versioning
+  
+  metadata:
+    author: string                      # Creator
+    requires_mcp_tools: list[string]    # Required MCP tools
+    tags: list[string]                  # Classification tags
+  
+  workflow:
+    description: string                 # High-level workflow
+    steps: list[object]                 # Sequential steps
+      - name: string
+        description: string
+        tools: list[string]
+        output: string
+  
+  knowledge_base:
+    guides: list[object]                # Decision guidance
+      - title: string
+        content: string                 # Markdown content
+    
+    decision_rules: list[object]        # Business logic
+      - rule_id: string
+        condition: string
+        action: string
+        priority: integer
+    
+    chains: list[object]                # Known bug chains
+      - chain_id: string
+        signal_bug: string              # Bug A
+        escalation_bug: string          # Bug B
+        final_bug: string               # Chain result
+        prevalence: string
+    
+    never_submit: list[object]          # Never report alone
+      - finding_type: string
+        reason: string
+        chain_conditionals: list[string]
+    
+    tool_selection: object              # Tech stack → tools
+      tech_stack:
+        - tech_name: string
+          bugs_to_hunt: list[string]
+          recommended_tools: list[string]
+    
+    cvss_helpers: list[object]          # CVSS patterns
+      - vuln_class: string
+        common_vector: string
+        explanation: string
+  
+  decision_points:
+    gates: list[object]                 # Decision gates
+      - gate_id: string
+        question: string
+        type: enum                      # binary | multi_choice
+        consequence: object
+          yes: string
+          no: string
+
+---
+
+# Bug Bounty Skill Configuration
+
+skill:
+  name: bug-bounty
+  display_name: "Bug Bounty Master"
+  description: "Complete bug bounty workflow from recon to report"
+  category: bug-bounty
+  version: "1.0.0"
+  
+  metadata:
+    author: "HexStrike Team"
+    requires_mcp_tools:
+      - subfinder_scan
+      - httpx_probe
+      - nuclei_scan
+      - katana_crawl
+      - dalfox_xss_scan
+      - sqlmap_scan
+      - arjun_parameter_discovery
+      - graphql_scanner
+    tags:
+      - recon
+      - hunting
+      - validation
+      - reporting
+  
+  workflow:
+    description: "Recon → Learn → Hunt → Validate → Report"
+    steps:
+      - name: "Scope Validation"
+        description: "Read program scope, verify assets are in-scope"
+        tools: []
+        output: "scope_verified"
+      
+      - name: "Reconnaissance"
+        description: "Enumerate subdomains, discover live hosts, crawl URLs"
+        tools:
+          - subfinder_scan
+          - httpx_probe
+          - katana_crawl
+          - nuclei_scan
+        output: "attack_surface_report"
+      
+      - name: "Pre-Hunt Learning"
+        description: "Read disclosed reports, identify tech stack, threat model"
+        tools: []
+        output: "threat_model_and_tech_stack"
+      
+      - name: "Vulnerability Hunting"
+        description: "Targeted testing based on tech stack and known vulns"
+        tools:
+          - dalfox_xss_scan
+          - sqlmap_scan
+          - arjun_parameter_discovery
+          - httpx_probe
+          - graphql_scanner
+        output: "findings"
+      
+      - name: "Validation"
+        description: "7-Question Gate + 4-Gate Checklist"
+        tools: []
+        output: "validated_findings"
+      
+      - name: "Report Generation"
+        description: "Platform-specific submission-ready reports"
+        tools: []
+        output: "reports"
+  
+  knowledge_base:
+    guides:
+      - title: "Crown Jewel Thinking"
+        content: |
+          Before touching anything, ask: "If I could do ONE thing to break this app, 
+          what causes the most damage?"
+          
+          Financial app: drain funds or transfer to attacker account
+          Healthcare: HIPAA violation + PII exposure
+          SaaS: tenant data crossing, admin takeover
+          Auth provider: full SSO compromise
+          
+          Hunt for the worst case scenario FIRST.
+      
+      - title: "Developer Empathy"
+        content: |
+          Rails developers: skip authorization checks (trust convention)
+          → Hunt IDOR on every endpoint
+          
+          Django developers: ModelViewSet without explicit field-level perms
+          → Hunt bulk operations, unauthorized filtering
+          
+          Node.js developers: callback chaos, async race conditions
+          → Hunt race conditions, prototype pollution
+          
+          Spring Boot: Actuator endpoints exposed
+          → Hunt info disclosure, RCE
+          
+          GraphQL APIs: introspection enabled
+          → Hunt field-level auth bypass, IDOR via node()
+          
+          Think like the developer who built it at 2am.
+      
+      - title: "Trust Boundary Mapping"
+        content: |
+          Client → CDN → Load Balancer → App Server → Database
+                   ↓          ↓               ↓            ↓
+               Check SSL?  Check Auth?   Check Auth?  Check Auth?
+          
+          The app often trusts the load balancer and stops checking auth.
+          Hunt where trust boundaries are weak.
+          
+          Ask: "Where does this app ASSUME input is already validated?"
+      
+      - title: "Recon Strategy"
+        content: |
+          1. Read program scope FIRST (in-scope/out-of-scope)
+          2. Enumerate subdomains (subfinder + chaos API)
+          3. Discover live hosts (httpx with tech detection)
+          4. Crawl URLs (katana + waybackurls)
+          5. Classify by bug class (gf patterns)
+          6. Run nuclei for known CVEs
+          7. Identify tech stack and likely vulns
+      
+      - title: "Tech Stack to Bug Class Mapping"
+        content: |
+          Rails: mass assignment, IDOR (missing authz checks)
+          Django: IDOR, SSTI (template injection)
+          Flask: SSTI (render_template_string), path traversal
+          Laravel: mass assignment, IDOR
+          Express/Node: prototype pollution, path traversal
+          Spring: Actuator endpoints, SSTI, XXE
+          ASP.NET: XXE, SSTI, path traversal
+          GraphQL: introspection, field-level auth bypass, IDOR via node()
+    
+    decision_rules:
+      - rule_id: "kill_invalid_finding"
+        condition: "7_question_gate_fails"
+        action: "mark_as_killed_move_on"
+        priority: 100
+      
+      - rule_id: "cluster_hunt"
+        condition: "found_bug_A"
+        action: "immediately_hunt_for_bug_B_siblings"
+        priority: 90
+      
+      - rule_id: "check_chain_conditionals"
+        condition: "finding_on_never_submit_list"
+        action: "verify_chain_conditions_before_killing"
+        priority: 85
+    
+    chains:
+      - chain_id: "idor_full_manipulation"
+        signal_bug: "IDOR on GET /api/resource/{id}"
+        escalation_bug: "PUT/DELETE on same endpoint also vulnerable"
+        final_bug: "Full resource manipulation (read+write+delete)"
+        prevalence: "very-common"
+      
+      - chain_id: "ssrf_to_cloud_rce"
+        signal_bug: "SSRF with DNS callback"
+        escalation_bug: "Access cloud metadata 169.254.169.254"
+        final_bug: "Retrieve IAM credentials → RCE"
+        prevalence: "common"
+      
+      - chain_id: "xss_to_ato"
+        signal_bug: "Stored XSS"
+        escalation_bug: "HttpOnly flag not set on session"
+        final_bug: "Session hijack → Account takeover"
+        prevalence: "common"
+      
+      - chain_id: "open_redirect_to_oauth_theft"
+        signal_bug: "Open redirect to arbitrary domain"
+        escalation_bug: "OAuth redirect_uri accepts domain"
+        final_bug: "Auth code theft → ATO"
+        prevalence: "uncommon"
+      
+      - chain_id: "graphql_to_mass_pii"
+        signal_bug: "GraphQL introspection enabled"
+        escalation_bug: "Missing field-level authorization"
+        final_bug: "Mass PII exfil via node() queries"
+        prevalence: "uncommon"
+    
+    never_submit:
+      - finding_type: "Self-XSS"
+        reason: "Only affects the user who created it, no real impact"
+        chain_conditionals:
+          - "Stored XSS visible to OTHER users (not just self)"
+          - "XSS in admin panel (privilege escalation)"
+          - "XSS affects other user's session (requires separate user)"
+      
+      - finding_type: "Open Redirect"
+        reason: "No direct impact on target application"
+        chain_conditionals:
+          - "OAuth redirect_uri accepts domain → auth code theft"
+          - "Password reset link poisoning → ATO"
+          - "CSRF + open redirect → bypass CSRF protection"
+      
+      - finding_type: "SSRF DNS-only"
+        reason: "DNS callback proves SSRF but no data exfil"
+        chain_conditionals:
+          - "Can access internal services and get responses"
+          - "Can exfil data from internal network"
+          - "Can reach cloud metadata and get credentials"
+      
+      - finding_type: "Missing HTTP Headers"
+        reason: "Low impact without other vulns"
+        chain_conditionals:
+          - "Missing X-Content-Type-Options + XSS = can exploit"
+          - "Missing HSTS + MitM = can intercept"
+      
+      - finding_type: "Banner Disclosure"
+        reason: "Version alone doesn't prove vulnerability"
+        chain_conditionals:
+          - "Disclosed version has known CVE"
+          - "Can prove exploitation of that CVE"
+      
+      - finding_type: "Source Maps"
+        reason: "Source map alone has no impact"
+        chain_conditionals:
+          - "Contains secrets (API keys, credentials)"
+          - "Exposes vulnerabilities in source code"
+      
+      - finding_type: "Clickjacking"
+        reason: "Requires user interaction proof"
+        chain_conditionals:
+          - "Clickjacking a sensitive action (delete, transfer, admin)"
+          - "Working PoC iframe demonstrating real impact"
+      
+      - finding_type: "Rate Limit on Non-Critical"
+        reason: "No impact on security"
+        chain_conditionals:
+          - "Rate limit bypass on OTP → brute force → ATO"
+          - "Rate limit bypass on login → brute force ATO"
+    
+    tool_selection:
+      tech_stack:
+        - tech_name: "Ruby on Rails"
+          bugs_to_hunt:
+            - "mass_assignment"
+            - "idor"
+            - "business_logic"
+          recommended_tools:
+            - "arjun_parameter_discovery"
+            - "nuclei_scan"
+            - "katana_crawl"
+            - "dalfox_xss_scan"
+            - "sqlmap_scan"
+        
+        - tech_name: "Django"
+          bugs_to_hunt:
+            - "idor"
+            - "ssti"
+            - "queryset_bypass"
+            - "orm_injection"
+          recommended_tools:
+            - "nuclei_scan"
+            - "arjun_parameter_discovery"
+            - "dalfox_xss_scan"
+        
+        - tech_name: "Flask"
+          bugs_to_hunt:
+            - "ssti"
+            - "path_traversal"
+            - "debug_mode"
+          recommended_tools:
+            - "dalfox_xss_scan"
+            - "nuclei_scan"
+            - "arjun_parameter_discovery"
+        
+        - tech_name: "GraphQL"
+          bugs_to_hunt:
+            - "introspection_enabled"
+            - "auth_bypass"
+            - "idor_via_node"
+            - "field_level_auth_bypass"
+          recommended_tools:
+            - "graphql_scanner"
+            - "nuclei_scan"
+            - "arjun_parameter_discovery"
+        
+        - tech_name: "Spring Boot"
+          bugs_to_hunt:
+            - "actuator_endpoints"
+            - "ssti"
+            - "xxe"
+            - "rce_expressions"
+          recommended_tools:
+            - "nuclei_scan"
+            - "httpx_probe"
+            - "dalfox_xss_scan"
+        
+        - tech_name: "Node.js Express"
+          bugs_to_hunt:
+            - "prototype_pollution"
+            - "path_traversal"
+            - "race_conditions"
+          recommended_tools:
+            - "arjun_parameter_discovery"
+            - "nuclei_scan"
+            - "dalfox_xss_scan"
+    
+    cvss_helpers:
+      - vuln_class: "IDOR read (auth required, any user)"
+        common_vector: "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
+        explanation: "Network access, low complexity, low privilege (any auth), no UI interaction, high confidentiality"
+        score: "6.5"
+        severity: "Medium"
+      
+      - vuln_class: "IDOR write (full manipulation)"
+        common_vector: "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"
+        explanation: "Network access, low complexity, low privilege, high confidentiality + integrity"
+        score: "8.1"
+        severity: "High"
+      
+      - vuln_class: "Auth bypass (no auth required)"
+        common_vector: "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        explanation: "Network access, no privilege needed, full impact"
+        score: "9.8"
+        severity: "Critical"
+      
+      - vuln_class: "Stored XSS (scope changed)"
+        common_vector: "AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:L/A:N"
+        explanation: "Network access, low privilege, scope changed (affects other users), high confidentiality"
+        score: "8.2"
+        severity: "High"
+      
+      - vuln_class: "SSRF with internal access"
+        common_vector: "AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N"
+        explanation: "Network access, no privilege, scope changed, can exfil data + modify internal"
+        score: "9.1"
+        severity: "Critical"
+  
+  decision_points:
+    gates:
+      - gate_id: "7q_q1"
+        question: "Can I demonstrate this vulnerability RIGHT NOW with real HTTP requests?"
+        type: "binary"
+        consequence:
+          yes: "proceed_to_q2"
+          no: "kill_finding"
+      
+      - gate_id: "7q_q2"
+        question: "Is this bug class accepted by the program?"
+        type: "binary"
+        consequence:
+          yes: "proceed_to_q3"
+          no: "kill_finding"
+      
+      - gate_id: "7q_q3"
+        question: "Is the vulnerable asset in scope?"
+        type: "binary"
+        consequence:
+          yes: "proceed_to_q4"
+          no: "kill_finding"
+      
+      - gate_id: "7q_q4"
+        question: "Does exploitation require privileged access an attacker can't normally get?"
+        type: "binary"
+        consequence:
+          yes: "kill_finding"
+          no: "proceed_to_q5"
+      
+      - gate_id: "7q_q5"
+        question: "Is this known/documented behavior already in their changelog?"
+        type: "binary"
+        consequence:
+          yes: "kill_finding"
+          no: "proceed_to_q6"
+      
+      - gate_id: "7q_q6"
+        question: "Can you prove REAL IMPACT beyond just getting 200 OK?"
+        type: "binary"
+        consequence:
+          yes: "proceed_to_q7"
+          no: "kill_or_downgrade"
+      
+      - gate_id: "7q_q7"
+        question: "Is this on the never-submit list without a valid chain?"
+        type: "binary"
+        consequence:
+          yes: "check_chain_conditionals"
+          no: "pass_7_question_gate"
